@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlTag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Back PRO - MultiLang</title>
+    <style>
+        :root { --gold: #D4AF37; --dark: #121212; --card-bg: #1e1e1e; }
+        body { font-family: sans-serif; background: var(--dark); color: white; margin: 0; padding: 15px; text-align: center; transition: 0.3s; }
+        .lang-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .lang-btn { background: #333; color: var(--gold); border: 1px solid var(--gold); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+        .header { color: var(--gold); font-size: 24px; font-weight: bold; margin-bottom: 15px; }
+        .card { background: var(--card-bg); padding: 15px; border-radius: 12px; border: 1px solid #333; margin-bottom: 15px; text-align: inherit; }
+        input, select { width: 100%; padding: 12px; margin: 5px 0 15px 0; border-radius: 8px; border: 1px solid #444; background: #252525; color: white; box-sizing: border-box; font-size: 16px; }
+        label { font-size: 14px; color: var(--gold); display: block; margin-bottom: 5px; }
+        button { width: 100%; padding: 14px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; font-size: 16px; }
+        .btn-save { background: var(--gold); color: black; }
+        .btn-update { background: #3498db; color: white; margin-top: 10px; }
+        .btn-wa { background: #25D366; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; margin-top: 10px; }
+        .info-row { display: flex; justify-content: space-between; border-bottom: 1px dashed #444; padding: 10px 0; }
+        .remaining { color: #ff4444; font-weight: bold; }
+        /* لتغيير الاتجاه حسب اللغة */
+        [dir="ltr"] { text-align: left; }
+        [dir="rtl"] { text-align: right; }
+    </style>
+</head>
+<body>
+
+    <div class="lang-bar">
+        <button class="lang-btn" onclick="setLanguage('ar')">العربية</button>
+        <button class="lang-btn" onclick="setLanguage('tr')">Türkçe</button>
+        <button class="lang-btn" onclick="setLanguage('en')">English</button>
+    </div>
+
+    <div class="header">MONEY BACK PRO 💰</div>
+    
+    <div class="card">
+        <h3 id="formTitle" style="text-align:center; margin-top:0;">تسجيل دين جديد</h3>
+        
+        <label id="lblSender">اسمك (المرسل):</label>
+        <input type="text" id="sender" placeholder="...">
+        
+        <label id="lblName">اسم المدين:</label>
+        <input type="text" id="name" placeholder="...">
+        
+        <label id="lblAmount">المبلغ الإجمالي:</label>
+        <input type="number" id="totalAmount" placeholder="0.00">
+        
+        <label id="lblDate">التاريخ:</label>
+        <input type="date" id="debtDate">
+        
+        <label id="lblCurrency">العملة:</label>
+        <select id="currency">
+            <option value="ل.س">ليرة سورية (ل.س)</option>
+            <option value="TL">Türk Lirası (TL)</option>
+            <option value="$">Dollar ($)</option>
+            <option value="€">Euro (€)</option>
+        </select>
+        
+        <button class="btn-save" id="btnSave" onclick="addDebt()">حفظ بالسجل</button>
+    </div>
+
+    <div id="debtList"></div>
+
+    <script>
+        const i18n = {
+            ar: { dir: "rtl", formTitle: "تسجيل دين جديد", lblSender: "اسمك (المرسل):", lblName: "اسم المدين:", lblAmount: "المبلغ الإجمالي:", lblDate: "التاريخ:", lblCurrency: "العملة:", btnSave: "حفظ بالسجل", btnUpdate: "➕ إضافة دفعة", btnWa: "تذكير واتساب ✅", lblTotal: "الإجمالي:", lblPaid: "المدفوع:", lblRem: "المتبقي:", msgWa: "تذكير من {s}: دين بتاريخ {d}. الإجمالي: {t}. المتبقي: {r}." },
+            tr: { dir: "ltr", formTitle: "Yeni Borç Kaydı", lblSender: "Adınız (Gönderen):", lblName: "Borçlu Adı:", lblAmount: "Toplam Tutar:", lblDate: "Tarih:", lblCurrency: "Para Birimi:", btnSave: "Kaydet", btnUpdate: "➕ Ödeme Ekle", btnWa: "WhatsApp Hatırlatıcı ✅", lblTotal: "Toplam:", lblPaid: "Ödenen:", lblRem: "Kalan:", msgWa: "{s} Hatırlatması: {d} tarihli borç. Toplam: {t}. Kalan: {r}." },
+            en: { dir: "ltr", formTitle: "New Debt Record", lblSender: "Your Name (Sender):", lblName: "Debtor Name:", lblAmount: "Total Amount:", lblDate: "Date:", lblCurrency: "Currency:", btnSave: "Save Record", btnUpdate: "➕ Add Payment", btnWa: "WhatsApp Reminder ✅", lblTotal: "Total:", lblPaid: "Paid:", lblRem: "Remaining:", msgWa: "Reminder from {s}: Debt on {d}. Total: {t}. Remaining: {r}." }
+        };
+
+        let currentLang = 'ar';
+        let debts = JSON.parse(localStorage.getItem('debts')) || [];
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = i18n[lang];
+            document.getElementById('htmlTag').dir = t.dir;
+            document.getElementById('formTitle').innerText = t.formTitle;
+            document.getElementById('lblSender').innerText = t.lblSender;
+            document.getElementById('lblName').innerText = t.lblName;
+            document.getElementById('lblAmount').innerText = t.lblAmount;
+            document.getElementById('lblDate').innerText = t.lblDate;
+            document.getElementById('lblCurrency').innerText = t.lblCurrency;
+            document.getElementById('btnSave').innerText = t.btnSave;
+            renderDebts();
+        }
+
+        function renderDebts() {
+            const list = document.getElementById('debtList');
+            const t = i18n[currentLang];
+            list.innerHTML = '';
+            
+            debts.forEach((d, index) => {
+                const rem = d.total - d.paid;
+                const waMsg = t.msgWa.replace('{s}', d.sender).replace('{d}', d.date).replace('{t}', d.total + d.currency).replace('{r}', rem + d.currency);
+                
+                list.innerHTML += `
+                    <div class="card">
+                        <div class="info-row"><span>👤 ${t.lblName}</span> <b>${d.name}</b></div>
+                        <div class="info-row"><span>💰 ${t.lblTotal}</span> <span>${d.total} ${d.currency}</span></div>
+                        <div class="info-row"><span>✅ ${t.lblPaid}</span> <span style="color:#25D366">${d.paid}</span></div>
+                        <div class="info-row"><span>⚠️ ${t.lblRem}</span> <span class="remaining">${rem} ${d.currency}</span></div>
+                        
+                        <button class="btn-update" onclick="updatePayment(${index})">${t.btnUpdate}</button>
+                        <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}" target="_blank" class="btn-wa">${t.btnWa}</a>
+                        <button style="background:none; color:#666; font-size:11px; margin-top:10px;" onclick="deleteDebt(${index})">X</button>
+                    </div>`;
+            });
+        }
+
+        function addDebt() {
+            const s = document.getElementById('sender').value;
+            const n = document.getElementById('name').value;
+            const a = document.getElementById('totalAmount').value;
+            const d = document.getElementById('debtDate').value;
+            const c = document.getElementById('currency').value;
+
+            if(!s || !n || !a || !d) return alert("!");
+
+            debts.push({ sender: s, name: n, total: parseFloat(a), paid: 0, date: d, currency: c });
+            localStorage.setItem('debts', JSON.stringify(debts));
+            renderDebts();
+            document.getElementById('name').value = '';
+            document.getElementById('totalAmount').value = '';
+        }
+
+        function updatePayment(index) {
+            const p = prompt(currentLang === 'ar' ? "المبلغ المدفوع:" : (currentLang === 'tr' ? "Ödenen tutar:" : "Amount paid:"));
+            if (p) {
+                debts[index].paid += parseFloat(p);
+                localStorage.setItem('debts', JSON.stringify(debts));
+                renderDebts();
+            }
+        }
+
+        function deleteDebt(index) {
+            if(confirm('?')) {
+                debts.splice(index, 1);
+                localStorage.setItem('debts', JSON.stringify(debts));
+                renderDebts();
+            }
+        }
+
+        renderDebts();
+    </script>
+</body>
+</html>
